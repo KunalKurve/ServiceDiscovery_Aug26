@@ -1,38 +1,42 @@
 # Service Discovery
 
-Service Discovery provides the Eureka registry used by the ecommerce platform's discoverable services. It is one of five independently maintained Java/Spring Boot microservices.
+Service Discovery hosts the Eureka registry that discoverable services use to register and locate one another. It is a Java 17 and Spring Boot application in the ecommerce platform's five-repository microservice system.
 
 ## Platform services
 
 | Service | Responsibility | Repository |
 | --- | --- | --- |
-| Product Catalog | Product and category management, imports, and search | [ProductCatalogService_Aug26](https://github.com/KunalKurve/ProductCatalogService_Aug26) |
-| User Auth | User registration, authentication, and session/token handling | [UserAuthService_Aug26](https://github.com/KunalKurve/UserAuthService_Aug26) |
+| Product Catalog | Product/category management, imports, and search | [ProductCatalogService_Aug26](https://github.com/KunalKurve/ProductCatalogService_Aug26) |
+| User Auth | Registration, login, roles, and user/token operations | [UserAuthService_Aug26](https://github.com/KunalKurve/UserAuthService_Aug26) |
 | Notification | Kafka-driven welcome email notifications | [NotificationService_Aug26](https://github.com/KunalKurve/NotificationService_Aug26) |
-| Payment | Payment initiation and payment-provider integrations | [PaymentService_Aug26](https://github.com/KunalKurve/PaymentService_Aug26) |
-| **Service Discovery** (this repository) | Eureka registry for service registration and discovery | [ServiceDiscovery_Aug26](https://github.com/KunalKurve/ServiceDiscovery_Aug26) |
+| Payment | Payment initiation and provider integrations | [PaymentService_Aug26](https://github.com/KunalKurve/PaymentService_Aug26) |
+| **Service Discovery** (this repository) | Eureka service registry | [ServiceDiscovery_Aug26](https://github.com/KunalKurve/ServiceDiscovery_Aug26) |
 
-These are separate repositories; this repository does not provide a top-level launcher or deployment orchestrator.
+## Application overview
 
-## This service
+The application enables the Netflix Eureka server with `@EnableEurekaServer`. It runs as a standalone registry: its Eureka client is configured not to fetch a registry or register itself. Eureka clients can register their application names and discover other registered services through this server.
 
-This Spring Boot application runs a Netflix Eureka server so Eureka clients can register and discover services. The project targets Java 17. Start the registry before starting any services that are configured to register with it.
+The Product Catalog and User Auth repositories include Eureka client configuration. Start this service before those client applications and point their `eureka.client.service-url.defaultZone` setting to the registry URL for your environment. Notification and Payment have their own integration requirements and are not documented here as Eureka clients.
 
-## Requirements and configuration
+## Runtime and configuration
 
 - Java 17
+- Spring Boot Web and Spring Cloud Netflix Eureka Server
+- Default local port: `8761`
+- Local Eureka dashboard: [http://localhost:8761](http://localhost:8761)
 
-Review [`src/main/resources/application.properties`](src/main/resources/application.properties) for the registry application name, port, and server settings. Ensure client services use the registry URL configured for your environment.
+The registry's name, port, and standalone-server settings are in [`src/main/resources/application.properties`](src/main/resources/application.properties). Configure client service URLs to match the registry address used in your environment.
 
-## Run locally
+## Run and test
 
 From the repository root:
 
 ```bash
 ./mvnw spring-boot:run
+./mvnw test
 ```
 
-On Windows, use `mvnw.cmd spring-boot:run`. Run tests with `./mvnw test`.
+On Windows, use `mvnw.cmd` in place of `./mvnw`. Start the registry before Eureka client services; this repository does not orchestrate or launch the other applications.
 
 ## Related services
 
